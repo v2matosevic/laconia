@@ -19,7 +19,10 @@ node bin/laconia.mjs install
 node bin/laconia.mjs check
 ```
 
-The installer supports `--agent claude`, `--agent codex`, or both by default.
+The installer covers every supported agent it finds, or one with `--agent NAME`:
+Claude Code, Codex, Gemini and Antigravity, Kimi, Grok and OpenCode. The last
+four get the voice only; reply checks and the ledger exist for Claude and Codex.
+The full text is also written to `~/.laconia/voice.md` for other programs.
 It preserves unrelated agent settings and instructions, makes backups before
 shared-file edits, and can be run again. It does not change models, permissions,
 sandbox settings, hook trust, PATH or shell configuration.

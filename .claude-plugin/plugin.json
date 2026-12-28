@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "laconia",
   "displayName": "Laconia",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Clear, natural coding-agent replies. Shared voice preferences, local style checks and optional correction requests.",
   "author": {
     "name": "Version2",

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fixture, root } from './helpers.mjs';
 import { lint } from '../lib/lint.mjs';
@@ -114,6 +114,31 @@ test('malformed shared config or managed markers abort before installation write
 test('Codex-only installer exposes a skill without installing Claude', (t) => {
   const f=fixture(t); assert.equal(f.cli('install','--agent','codex').status,0);
   assert.ok(existsSync(join(f.env.CODEX_HOME,'skills/laconia/SKILL.md')));
+  assert.ok(!existsSync(join(f.env.CLAUDE_CONFIG_DIR,'skills')));
+});
+test('agents with a global instruction file get the same voice; uninstall restores them', (t) => {
+  const f=fixture(t), home=f.env.LACONIA_AGENTS_ROOT;
+  for (const dir of ['.gemini','.grok','.config/opencode']) mkdirSync(join(home,dir),{recursive:true});
+  const gemini=join(home,'.gemini/GEMINI.md'), grok=join(home,'.grok/AGENTS.md'), oc=join(home,'.config/opencode/opencode.json');
+  writeFileSync(gemini,'Other rules.\n');
+  const mcp={treg:{type:'remote',url:'https://example.test/$&'}}; writeFileSync(oc,JSON.stringify({mcp,instructions:['mine.md']}));
+  writeFileSync(join(f.env.LACONIA_HOME,'voice.local.md'),'Costs $& and $1.');
+  assert.equal(f.cli('install').status,0); assert.equal(f.cli('install').status,0);
+  const voice=readFileSync(join(f.env.LACONIA_HOME,'voice.md'),'utf8').trim();
+  for (const path of [gemini,grok,join(f.env.CODEX_HOME,'AGENTS.md')]) assert.equal(readFileSync(path,'utf8').split(voice).length,2);
+  assert.ok(!existsSync(join(home,'.kimi-code')));
+  assert.ok(!existsSync(join(home,'.config/opencode/AGENTS.md')));
+  const doc=JSON.parse(readFileSync(oc)); assert.deepEqual(doc.mcp,mcp);
+  assert.deepEqual(doc.instructions,['mine.md',join(f.env.LACONIA_HOME,'voice.md').replace(/\\/g,'/')]);
+  assert.ok(!existsSync(oc+'.laconia-bak'));
+  assert.equal(f.cli('uninstall').status,0);
+  assert.equal(readFileSync(gemini,'utf8').trim(),'Other rules.');
+  assert.deepEqual(JSON.parse(readFileSync(oc)).instructions,['mine.md']);
+});
+test('a broken OpenCode config stops the install before anything is written', (t) => {
+  const f=fixture(t), dir=join(f.env.LACONIA_AGENTS_ROOT,'.config/opencode'); mkdirSync(dir,{recursive:true});
+  writeFileSync(join(dir,'opencode.json'),'{broken');
+  assert.equal(f.cli('install').status,1);
   assert.ok(!existsSync(join(f.env.CLAUDE_CONFIG_DIR,'skills')));
 });
 test('report comparisons are disjoint and cannot mix agents or versions', () => {

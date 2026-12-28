@@ -124,7 +124,7 @@ async function cmdLint() {
 
 async function cmdInstall(mode) {
   const { run } = await import('../lib/install.mjs');
-  return run({ mode, quiet: has('quiet'), agent: val('agent', 'both') });
+  return run({ mode, quiet: has('quiet'), agent: val('agent', 'all') });
 }
 
 // ------------------------------------------------------------------- report
@@ -156,7 +156,7 @@ function help() {
              --json         machine-readable output
              --depth        allow the longer word budget
              --format F     chat, document or structured
-  install    --agent NAME   claude, codex or both (default both)
+  install    --agent NAME   all, claude, codex, gemini, kimi, grok or opencode (default all)
   report     --json         version-aware report data; 0 days = all history
 
   ${dim(PKG_ROOT)}

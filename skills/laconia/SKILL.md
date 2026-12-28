@@ -47,8 +47,9 @@ requests a correction which may appear after the original streamed reply.
 entirely. Invalid settings degrade to advisory with browser restrictions off.
 
 Personal voice belongs in `~/.laconia/voice.local.md`. Claude reads it through a
-SessionStart hook; Codex's CLI installation needs `install --agent codex` to
-refresh its AGENTS block. The native Codex plugin reads it at SessionStart.
+SessionStart hook. Every other agent (Codex, Gemini and Antigravity, Kimi, Grok,
+OpenCode) gets a copy, so run `install` after editing it or the output style, then
+`check`. The native Codex plugin reads it at SessionStart.
 Use one Codex installation route, then start a new session. No permission,
 model, sandbox or shell settings need to change.
 
